@@ -1,4 +1,7 @@
 import requests
+import re
+import argostranslate.package
+import argostranslate.translate
 from bs4 import BeautifulSoup
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -41,11 +44,26 @@ def get_posts():
 
     return sorted(posts, key=lambda x: x["date"])
 
+def setup_translation():
+    argostranslate.package.update_package_index()
+    packages = argostranslate.package.get_available_packages()
+    package = next(p for p in packages if p.from_code == "en" and p.to_code == "tr")
+    argostranslate.package.install_from_path(package.download())
+
+def translate_news(text):
+    text = re.sub(r"@BRICSNews\b", "", text, flags=re.I).strip()
+    text = re.sub(r"^(JUST IN|BREAKING)\s*:\s*", "", text, flags=re.I)
+    return argostranslate.translate.translate(text, "en", "tr")
+
 if __name__ == "__main__":
     posts = get_posts()
     print(f"Bugün bulunan gönderi: {len(posts)}")
 
+    if posts:
+        setup_translation()
+
     for post in posts:
         print("-" * 50)
         print(post["date"])
-        print(post["text"])
+        print("Orijinal:", post["text"])
+        print("Turkce taslak:", translate_news(post["text"]))
