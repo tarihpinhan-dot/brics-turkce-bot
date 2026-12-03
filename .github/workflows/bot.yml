@@ -9,7 +9,7 @@ permissions:
 jobs:
   haber-botu:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
 
     steps:
       - name: Dosyalari al
@@ -21,7 +21,7 @@ jobs:
           python-version: '3.12'
 
       - name: Kutuphaneleri yukle
-        run: pip install requests beautifulsoup4
+        run: pip install requests beautifulsoup4 argostranslate
 
       - name: Haberleri cek
         run: python main.py
