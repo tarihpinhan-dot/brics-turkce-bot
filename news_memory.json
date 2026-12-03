@@ -1,0 +1,101 @@
+{
+  "bricsnews/19951": {
+    "source_url": "https://t.me/bricsnews/19951",
+    "date": "2026-12-03T00:47:05+03:00",
+    "original": "JUST IN: 🇮🇷 🇺🇸 Iran is continuing efforts to assassinate US officials, according to intelligence reports sent daily to President Donald Trump's advisors. @BRICSNews",
+    "draft": "İran’ın, ABD yetkililerini öldürme çabalarını sürdürdüğü, Başkan Donald Trump’ın danışmanlarına günlük gönderilen istihbarat raporlarına göre bildirildi.",
+    "status": "draft",
+    "published_id": null,
+    "model": "openai/gpt-oss-120b"
+  },
+  "bricsnews/19952": {
+    "source_url": "https://t.me/bricsnews/19952",
+    "date": "2026-12-03T02:10:10+03:00",
+    "original": "JUST IN: 🇸🇦 Explosions reported in Riyadh, Saudi Arabia. @BRICSNews",
+    "draft": "Suudi Arabistan'ın başkenti Riyad’da patlamalar bildirildi.",
+    "status": "draft",
+    "published_id": null,
+    "model": "openai/gpt-oss-120b"
+  },
+  "bricsnews/19953": {
+    "source_url": "https://t.me/bricsnews/19953",
+    "date": "2026-12-03T02:34:50+03:00",
+    "original": "JUST IN: 🇮🇱 🇺🇸 🇮🇷 Israel pressures US to launch strikes on Iran. @BRICSNews",
+    "draft": "İsrail, ABD'yi İran'a karşı saldırı başlatması için baskı yapıyor.",
+    "status": "draft",
+    "published_id": null,
+    "model": "openai/gpt-oss-120b"
+  },
+  "bricsnews/19954": {
+    "source_url": "https://t.me/bricsnews/19954",
+    "date": "2026-12-03T03:18:43+03:00",
+    "original": "JUST IN: 🇺🇳 United Nations warns of signs of famine in Sudan, Somalia and South Sudan. Famine is an extreme shortage of food across a region or country, causing widespread starvation, severe malnutrition and death. @BRICSNews",
+    "draft": "Birleşmiş Milletler, Sudan, Somali ve Güney Sudan’da kıtlık belirtilerine dikkat çekti. Kıtlık, bir bölge ya da ülkede yiyecek sıkıntısının aşırı seviyelere ulaşması, yaygın açlık, şiddetli yetersiz beslenme ve ölümle sonuçlanması durumudur.",
+    "status": "draft",
+    "published_id": null,
+    "model": "openai/gpt-oss-120b"
+  },
+  "bricsnews/19955": {
+    "source_url": "https://t.me/bricsnews/19955",
+    "date": "2026-12-03T06:04:13+03:00",
+    "original": "JUST IN: 🇺🇸 US blocks World Bank and IMF leaders from attending G20 summit. @BRICSNews",
+    "draft": "ABD, Dünya Bankası ve Uluslararası Para Fonu (IMF) yöneticilerinin G20 zirvesine katılımını engelledi.",
+    "status": "draft",
+    "published_id": null,
+    "model": "openai/gpt-oss-120b"
+  },
+  "bricsnews/19956": {
+    "source_url": "https://t.me/bricsnews/19956",
+    "date": "2026-12-03T07:36:22+03:00",
+    "original": "JUST IN: 🇮🇩 Indonesia discovers over $200 billion worth of rare earth reserves, President says. @BRICSNews",
+    "draft": "Endonezya, 200 milyar doların üzerinde değerli nadir toprak rezervi keşfettiğini, Başkan'ın açıklamasıyla duyurdu.",
+    "status": "draft",
+    "published_id": null,
+    "model": "openai/gpt-oss-120b"
+  },
+  "bricsnews/19957": {
+    "source_url": "https://t.me/bricsnews/19957",
+    "date": "2026-12-03T09:48:12+03:00",
+    "original": "JUST IN: 🇯🇵 🇨🇳 Japan scrambles fighter jets after Chinese aircraft enters its airspace. @BRICSNews",
+    "draft": "Japonya, Çin'e ait bir uçağın hava sahasına girmesi üzerine savaş jetlerini devreye aldı.",
+    "status": "draft",
+    "published_id": null,
+    "model": "openai/gpt-oss-120b"
+  },
+  "bricsnews/19958": {
+    "source_url": "https://t.me/bricsnews/19958",
+    "date": "2026-12-03T12:00:00+03:00",
+    "original": "JUST IN: 🇮🇷 Oil tanker explodes after hitting Iranian sea mine in the Strait of Hormuz. @BRICSNews",
+    "draft": "İran deniz mayınına çarpan bir petrol tankerinde patlama meydana geldi. Patlamanın, Hürmüz Boğazı'nda gerçekleştiği bildirildi.",
+    "status": "draft",
+    "published_id": null,
+    "model": "openai/gpt-oss-120b"
+  },
+  "bricsnews/19959": {
+    "source_url": "https://t.me/bricsnews/19959",
+    "date": "2026-12-03T13:23:50+03:00",
+    "original": "JUST IN: 🇷🇺 🇫🇷 🇬🇧 Russia claims French President Macron and British Prime Minister Burnham are planning a nuclear war against Russia. @BRICSNews",
+    "draft": "Rusya, Fransa Cumhurbaşkanı Macron ve Birleşik Krallık Başbakanı Burnham'ın Rusya'ya karşı nükleer bir savaş planladığını iddia etti.",
+    "status": "draft",
+    "published_id": null,
+    "model": "openai/gpt-oss-120b"
+  },
+  "bricsnews/19960": {
+    "source_url": "https://t.me/bricsnews/19960",
+    "date": "2026-12-03T14:14:00+03:00",
+    "original": "JUST IN: 🇮🇷 🇨🇳 Iran uses Chinese satellite powered by AI trained on Nvidia $NVDA chips to attack US forces, CNBC reports. @BRICSNews",
+    "draft": "İran, Çin yapımı bir uyduyu, Nvidia ($NVDA) çipleriyle eğitilmiş yapay zekâ (AI) kullanarak ABD güçlerine saldırmak için kullandığını iddia ediyor; bu haber CNBC tarafından bildirildi.",
+    "status": "draft",
+    "published_id": null,
+    "model": "openai/gpt-oss-120b"
+  },
+  "bricsnews/19961": {
+    "source_url": "https://t.me/bricsnews/19961",
+    "date": "2026-12-03T16:02:05+03:00",
+    "original": "JUST IN: 🇸🇻 🇭🇹 President Bukele says Salvadoran and Haitian forces have seized a power plant and Coast Guard headquarters in Haiti. @BRICSNews",
+    "draft": "El Salvador ve Haiti Cumhurbaşkanı Bukele, Salvadorlu ve Haitili güçlerin Haiti'de bir enerji santrali ile Sahil Güvenlik karargahını ele geçirdiğini açıkladı.",
+    "status": "draft",
+    "published_id": null,
+    "model": "openai/gpt-oss-120b"
+  }
+}
