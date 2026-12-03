@@ -17,7 +17,7 @@ jobs:
           key = os.environ.get("BUFFER_API_KEY")
           if not key:
               raise SystemExit("BUFFER_API_KEY eksik")
-          query = "query { account { organizations { id name } } }"
+          query = 'query { channels(input: { organizationId: "6b118ae1a7e46862a8bd076f" }) { id name service } }'
           req = urllib.request.Request("https://api.buffer.com", data=json.dumps({"query": query}).encode(), headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
           try:
               with urllib.request.urlopen(req, timeout=30) as response:
@@ -27,6 +27,6 @@ jobs:
           if data.get("errors"):
               print("GraphQL hata:", json.dumps(data["errors"], ensure_ascii=False).replace(key, "[REDACTED]"))
               raise SystemExit(1)
-          print("Buffer baglantisi basarili.")
+          print("Buffer kanal sorgusu basarili.")
           print(json.dumps(data.get("data"), ensure_ascii=False).replace(key, "[REDACTED]"))
           PY
