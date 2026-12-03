@@ -1,0 +1,31 @@
+name: Cloudflare Hafiza Kontrolu
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Haber hafizasini oku
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os, requests
+          base = "https://api.cloudflare.com/client/v4/accounts/c6ec57ae9547e204bc064c699aca6d2d/storage/kv/namespaces"
+          headers = {"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"]}
+          r = requests.get(base, headers=headers, timeout=30)
+          r.raise_for_status()
+          ns = next(n for n in r.json()["result"] if n["title"] == "turkeybrics-news")
+          r = requests.get(base + "/" + ns["id"] + "/values/scanner-state", headers=headers, timeout=30)
+          if r.status_code == 404:
+              raise SystemExit("Tarayici henuz hafizaya veri yazmadi.")
+          r.raise_for_status()
+          state = r.json()
+          print("Kayitli haber kimligi:", len(state["seen"]))
+          print("Son yeni haber kaydi:", state["updated"])
+          if not state["seen"]:
+              raise SystemExit("Hafiza bos.")
+          PY
