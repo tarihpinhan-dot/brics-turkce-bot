@@ -68,8 +68,9 @@ jobs:
                   if(lastId&&await env.NEWS.get("receipt:"+lastId))ledger.halted=false;
                 }
                 if(ledger.day!==today){ledger.day=today;ledger.count=0;}
+                const recentAttempts=Object.values(ledger.ids).filter(p=>!Number.isFinite(Date.parse(p.at))||Date.parse(p.at)>Date.now()-30*86400000).length;
                 const ready=Object.values(state.posts).filter(p=>p.status==="reviewed"&&!ledger.ids[p.id]).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date))[0];
-                if(ready&&!ledger.halted&&ledger.count<10&&Date.now()-ledger.last>=300000){
+                if(ready&&!ledger.halted&&ledger.count<30&&recentAttempts<900&&Date.now()-ledger.last>=300000){
                   const draft=clean(ready.draft).replace(/^BRICS\s*News['’]?\s*(?:in|ün)?\s*(?:aktardığına göre|haberine göre)\s*[:,]?\s*/i,"");
                   // No independent verification is available; preserve attribution once.
                   const message="BRICSNews'e göre, "+draft;
