@@ -1,0 +1,32 @@
+name: Buffer Baglanti Testi
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Buffer API baglantisini kontrol et
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os, json, urllib.request, urllib.error
+          key = os.environ.get("BUFFER_API_KEY")
+          if not key:
+              raise SystemExit("BUFFER_API_KEY eksik")
+          query = "query { account { organizations { id name } } }"
+          req = urllib.request.Request("https://api.buffer.com", data=json.dumps({"query": query}).encode(), headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  data = json.load(response)
+          except urllib.error.HTTPError as exc:
+              raise SystemExit(f"Buffer HTTP {exc.code}")
+          if data.get("errors"):
+              print("GraphQL hata:", json.dumps(data["errors"], ensure_ascii=False).replace(key, "[REDACTED]"))
+              raise SystemExit(1)
+          print("Buffer baglantisi basarili.")
+          print(json.dumps(data.get("data"), ensure_ascii=False).replace(key, "[REDACTED]"))
+          PY
