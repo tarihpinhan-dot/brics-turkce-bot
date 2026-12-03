@@ -73,11 +73,11 @@ jobs:
                 }
                 if(ledger.day!==today){ledger.day=today;ledger.count=0;}
                 const recentAttempts=Object.values(ledger.ids).filter(p=>!Number.isFinite(Date.parse(p.at))||Date.parse(p.at)>Date.now()-30*86400000).length;
-                const ready=Object.values(state.posts).filter(p=>p.status==="reviewed"&&!ledger.ids[p.id]).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date))[0];
+                const ready=Object.values(state.posts).filter(p=>p.status==="reviewed"&&p.independentlyVerified===true&&!ledger.ids[p.id]).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date))[0];
                 if(ready&&!ledger.halted&&ledger.count<30&&recentAttempts<900&&Date.now()-ledger.last>=300000){
                   const draft=clean(ready.draft);
-                  // No independent verification is available; preserve attribution once.
-                  const message="BRICSNews'e göre, "+draft;
+                  // Only independently verified reports may publish without channel attribution.
+                  const message=draft;
                   if(draft.length>0&&message.length<=280&&!/BRICS\s*News|\d+\s*karakter/i.test(draft)){
                     ledger.ids[ready.id]={status:"attempted",at:new Date().toISOString()};
                     ledger.count++;ledger.last=Date.now();ledger.halted=true;
