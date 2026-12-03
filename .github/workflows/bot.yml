@@ -4,7 +4,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: brics-news-memory
+  cancel-in-progress: false
 
 jobs:
   haber-botu:
@@ -27,3 +31,16 @@ jobs:
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: python main.py
+
+      - name: Haber hafizasini kaydet
+        if: ${{ always() }}
+        run: |
+          if [ -f news_memory.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add news_memory.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Save news drafts"
+              git push
+            fi
+          fi
