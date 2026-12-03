@@ -9,7 +9,7 @@ permissions:
 jobs:
   haber-botu:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Dosyalari al
@@ -21,7 +21,9 @@ jobs:
           python-version: '3.12'
 
       - name: Kutuphaneleri yukle
-        run: pip install requests beautifulsoup4 argostranslate
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install requests beautifulsoup4 'transformers>=4.45,<5'
 
       - name: Haberleri cek
         run: python main.py
