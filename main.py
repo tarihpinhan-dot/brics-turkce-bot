@@ -44,11 +44,22 @@ def get_posts():
 
     return sorted(posts, key=lambda x: x["date"])
 
-MODEL = "llama-3.3-70b-versatile"
+MODEL = None
 
 def setup_translation():
+    global MODEL
     if not os.environ.get("GROQ_API_KEY"):
         raise SystemExit("GROQ_API_KEY GitHub Secrets icinde tanimlanmali.")
+    response = requests.get("https://api.groq.com/openai/v1/models", headers={"Authorization": "Bearer " + os.environ["GROQ_API_KEY"]}, timeout=30)
+    if response.status_code != 200:
+        raise SystemExit(f"Groq model listesi hatasi: HTTP {response.status_code}")
+    available = {m["id"] for m in response.json().get("data", []) if m.get("active", True)}
+    print("Erisilebilir modeller:", ", ".join(sorted(available)), flush=True)
+    preferred = ["openai/gpt-oss-120b", "qwen/qwen3-32b", "llama-3.3-70b-versatile", "openai/gpt-oss-20b", "llama-3.1-8b-instant"]
+    MODEL = next((m for m in preferred if m in available), None)
+    if not MODEL:
+        raise SystemExit("Bilinen metin modelleri bulunamadi. Model listesi incelenmeli.")
+    print("Secilen model:", MODEL, flush=True)
 
 def translate_news(text):
     text = re.sub(r"@BRICSNews\b", "", text, flags=re.I).strip()
