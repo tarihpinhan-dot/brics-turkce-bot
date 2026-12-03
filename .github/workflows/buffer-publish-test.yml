@@ -1,0 +1,40 @@
+name: Buffer Paylasim Testi
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: buffer-announcement-test
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Onaylanan duyuruyu gonder
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os, json, urllib.request, urllib.error
+          key = os.environ["BUFFER_API_KEY"]
+          message = "🌍 TurkeyBrics\n\nBRICS ülkeleri ve dünyadaki siyasi, ekonomik ve diplomatik gelişmeleri Türkçe olarak takip edebileceğiniz yeni haber platformumuz yakında yayında."
+          query = """mutation CreatePost($input: CreatePostInput!) {
+            createPost(input: $input) {
+              __typename
+              ... on PostActionSuccess { post { id } }
+            }
+          }"""
+          variables = {"input": {"channelId": "6b118b638541f09ecb31699b", "text": message, "schedulingType": "automatic", "mode": "shareNow"}}
+          req = urllib.request.Request("https://api.buffer.com", data=json.dumps({"query": query, "variables": variables}).encode(), headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  data = json.load(response)
+          except urllib.error.HTTPError as exc:
+              raise SystemExit(f"Buffer HTTP {exc.code}")
+          print(json.dumps(data, ensure_ascii=False).replace(key, "[REDACTED]"))
+          result = (data.get("data") or {}).get("createPost") or {}
+          if data.get("errors") or not (result.get("post") or {}).get("id"):
+              raise SystemExit("Paylasim kabul edilmedi veya sonuc belirsiz. Tekrar denemeden Buffer kontrol edilmeli.")
+          print("Buffer gonderiyi kabul etti. X uzerinde yayimlandigini kontrol edin.")
+          PY
