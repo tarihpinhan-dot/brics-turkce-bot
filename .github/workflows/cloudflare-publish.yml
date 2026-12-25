@@ -1,6 +1,10 @@
 name: TurkeyBrics Otomatik Yayin
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cloudflare-publish.yml'
 permissions:
   contents: read
 jobs:
@@ -52,7 +56,8 @@ jobs:
                 if(!Number.isFinite(ts)||new Date(ts+10800000).toISOString().slice(0,10)!==today||state.posts[p.id])continue;
                 state.posts[p.id]={...p,source:"https://t.me/"+p.id,status:"pending"};added++;
               }
-              const next=Object.values(state.posts).filter(p=>p.status==="pending").sort((a,b)=>Date.parse(a.date)-Date.parse(b.date))[0];
+              const fresh=p=>Number.isFinite(Date.parse(p.date))&&new Date(Date.parse(p.date)+10800000).toISOString().slice(0,10)===today;
+              const next=Object.values(state.posts).filter(p=>p.status==="pending"&&fresh(p)).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date))[0];
               if(next&&Date.now()-state.lastAttempt>=300000){
                 state.lastAttempt=Date.now();
                 try{
@@ -67,13 +72,21 @@ jobs:
               const slot=new Date(event.scheduledTime);
               if(slot.getUTCMinutes()%5===0){
                 const ledger=await env.NEWS.get("publication-ledger","json")||{day:"",count:0,last:0,halted:false,ids:{}};
+                let ledgerChanged=false;
                 if(ledger.halted){
                   const lastId=Object.keys(ledger.ids).at(-1);
-                  if(lastId&&await env.NEWS.get("receipt:"+lastId))ledger.halted=false;
+                  const confirmed=lastId&&await env.NEWS.get("receipt:"+lastId);
+                  // An uncertain attempt is never retried. After a 30-minute
+                  // cooldown, allow a DIFFERENT fresh story to proceed.
+                  if(confirmed||Date.now()-Number(ledger.last||0)>=1800000){
+                    ledger.halted=false;
+                    ledgerChanged=true;
+                    console.log(confirmed?"Previous receipt confirmed":"Expired publication lock released; prior attempt remains excluded");
+                  }
                 }
-                if(ledger.day!==today){ledger.day=today;ledger.count=0;}
+                if(ledger.day!==today){ledger.day=today;ledger.count=0;ledgerChanged=true;}
                 const recentAttempts=Object.values(ledger.ids).filter(p=>!Number.isFinite(Date.parse(p.at))||Date.parse(p.at)>Date.now()-30*86400000).length;
-                const ready=Object.values(state.posts).filter(p=>p.status==="reviewed"&&!ledger.ids[p.id]).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date))[0];
+                const ready=Object.values(state.posts).filter(p=>p.status==="reviewed"&&fresh(p)&&!ledger.ids[p.id]).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date))[0];
                 if(ready&&!ledger.halted&&ledger.count<30&&recentAttempts<900&&Date.now()-ledger.last>=300000){
                   const draft=clean(ready.draft);
                   // Preserve uncertainty and attribution to actual speakers in the news text.
@@ -82,17 +95,24 @@ jobs:
                     ledger.ids[ready.id]={status:"attempted",at:new Date().toISOString()};
                     ledger.count++;ledger.last=Date.now();ledger.halted=true;
                     await env.NEWS.put("publication-ledger",JSON.stringify(ledger));
+                    ledgerChanged=false;
                     try{
                       const r=await fetch("https://api.buffer.com",{method:"POST",headers:{"Authorization":"Bearer "+env.BUFFER_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({query:"mutation CreatePost($input: CreatePostInput!) { createPost(input: $input) { __typename ... on PostActionSuccess { post { id } } } }",variables:{input:{channelId:"6b118b638541f09ecb31699b",text:message,schedulingType:"automatic",mode:"shareNow"}}})});
                       const d=await r.json();
                       const id=d.data?.createPost?.post?.id;
                       // Separate receipt avoids rewriting the ledger within KV's one-second write limit.
-                      if(!r.ok||!id)throw new Error("Buffer response not confirmed: "+r.status);
+                      if(!r.ok||!id){
+                        const type=d.data?.createPost?.__typename||"no-result";
+                        const code=d.errors?.[0]?.extensions?.code||"no-code";
+                        console.log(JSON.stringify({bufferStatus:r.status,bufferType:String(type).slice(0,80),bufferCode:String(code).slice(0,80)}));
+                        throw new Error("Buffer response not confirmed: "+r.status);
+                      }
                       await env.NEWS.put("receipt:"+ready.id,JSON.stringify({id,at:new Date().toISOString()}));
                       console.log("Buffer accepted post "+id);
                     }catch(e){console.log("Publication paused: "+e.message);}
                   }
                 }
+                if(ledgerChanged)await env.NEWS.put("publication-ledger",JSON.stringify(ledger));
               }
               console.log(JSON.stringify({found:posts.length,added,pending:Object.values(state.posts).filter(p=>p.status==="pending").length,reviewed:Object.values(state.posts).filter(p=>p.status==="reviewed").length,publishing:true}));
             }
