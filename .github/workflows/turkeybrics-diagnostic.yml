@@ -1,0 +1,74 @@
+name: TurkeyBrics Durum Tani
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/turkeybrics-diagnostic.yml'
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Salt okunur durum kontrolu
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os, requests, json, collections, urllib.parse, datetime
+          def report(name, data): print(name, json.dumps(data, ensure_ascii=True))
+          base="https://api.cloudflare.com/client/v4/accounts/c6ec57ae9547e204bc064c699aca6d2d"
+          h={"Authorization":"Bearer "+os.environ["CLOUDFLARE_API_TOKEN"]}
+          def cf(path):
+              r=requests.get(base+path,headers=h,timeout=20)
+              report("CF status "+path.split("/")[1],r.status_code)
+              if r.status_code!=200:return None
+              return r.json()
+          worker="/workers/scripts/turkeybrics-scanner-test"
+          try:
+              d=cf(worker+"/schedules")
+              if d: report("Cron",d.get("result"))
+              d=cf("/storage/kv/namespaces")
+              ns=next(n["id"] for n in d["result"] if n["title"]=="turkeybrics-news")
+              def val(key):
+                  r=requests.get(base+"/storage/kv/namespaces/"+ns+"/values/"+urllib.parse.quote(key,safe=""),headers=h,timeout=20)
+                  report("KV "+key.split(":")[0],r.status_code)
+                  return r.json() if r.status_code==200 else None
+              s=val("integrated-state") or {}
+              posts=list(s.get("posts",{}).values())
+              report("Queue",dict(collections.Counter(p.get("status","unknown") for p in posts)))
+              report("Newest source date",max((p.get("date","") for p in posts),default=None))
+              report("Last draft attempt UTC",datetime.datetime.fromtimestamp(s.get("lastAttempt",0)/1000,datetime.timezone.utc).isoformat())
+              l=val("publication-ledger") or {}
+              report("Ledger",{k:l.get(k) for k in ("day","count","last","halted")})
+              ids=l.get("ids",{})
+              if ids:
+                  last=list(ids)[-1]
+                  report("Last publication attempt",ids[last])
+                  report("Last receipt exists",bool(val("receipt:"+last)))
+              report("Attempt count",len(ids))
+              report("Reviewed unattempted",sum(p.get("status")=="reviewed" and p.get("id") not in ids for p in posts))
+          except Exception as e: report("Cloudflare diagnostic error",type(e).__name__)
+          try:
+              q='query { channels(input: { organizationId: "6b118ae1a7e46862a8bd076f" }) { id name service } }'
+              r=requests.post("https://api.buffer.com",headers={"Authorization":"Bearer "+os.environ["BUFFER_API_KEY"]},json={"query":q},timeout=20)
+              report("Buffer HTTP",r.status_code)
+              d=r.json()
+              channels=d.get("data",{}).get("channels") or []
+              report("Buffer expected channel present",any(c.get("id")=="6b118b638541f09ecb31699b" for c in channels))
+              report("Buffer errors",len(d.get("errors") or []))
+          except Exception as e: report("Buffer diagnostic error",type(e).__name__)
+          try:
+              r=requests.get("https://api.groq.com/openai/v1/models",headers={"Authorization":"Bearer "+os.environ["GROQ_API_KEY"]},timeout=20)
+              report("Groq HTTP",r.status_code)
+              if r.ok:report("Groq configured model present",any(m.get("id")=="openai/gpt-oss-120b" for m in r.json().get("data",[])))
+          except Exception as e: report("Groq diagnostic error",type(e).__name__)
+          try:
+              r=requests.get("https://t.me/s/BRICSNews",timeout=20)
+              report("Telegram HTTP",r.status_code)
+              report("Telegram message markup present","tgme_widget_message" in r.text)
+          except Exception as e: report("Telegram diagnostic error",type(e).__name__)
+          PY
