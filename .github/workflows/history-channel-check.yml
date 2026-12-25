@@ -1,0 +1,29 @@
+name: Personal History Channel Check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/history-channel-check.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check authorized publishing channels (read only)
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os,requests,json
+          q='query { channels(input: { organizationId: "6b118ae1a7e46862a8bd076f" }) { id name service } }'
+          r=requests.post("https://api.buffer.com",headers={"Authorization":"Bearer "+os.environ["BUFFER_API_KEY"]},json={"query":q},timeout=20)
+          print("HTTP",r.status_code)
+          r.raise_for_status()
+          d=r.json()
+          if d.get("errors"):
+              print("GraphQL error count",len(d["errors"]))
+              raise SystemExit(1)
+          print("CHANNELS",json.dumps(d.get("data",{}).get("channels",[]),ensure_ascii=True))
+          PY
